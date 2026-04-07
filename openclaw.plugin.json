@@ -1,0 +1,31 @@
+{
+  "id": "openclaw-knowledge-injector",
+  "name": "OpenClaw Knowledge Injector",
+  "description": "Force-inject a mandatory knowledge block before each request, such as required files to read or rules to follow.",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "knowledge": {
+        "type": "string",
+        "description": "A mandatory instruction block injected before the request is processed.",
+        "uiHints": {
+          "label": "Injected Knowledge",
+          "help": "Use this to require file reads, local rules, or other mandatory context before the assistant responds.",
+          "placeholder": "Before answering, read ./RULES.md and follow the deployment checklist."
+        }
+      },
+      "minMessageLength": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Skip injection for prompts shorter than this length.",
+        "uiHints": {
+          "label": "Minimum Message Length",
+          "help": "Useful for ignoring trivial one-word pings or empty prompts.",
+          "advanced": true
+        }
+      }
+    }
+  }
+}
