@@ -17,20 +17,49 @@ function getConfig(ctx) {
   };
 }
 
-function buildReminder(knowledge) {
+function getPromptText(event) {
+  if (typeof event?.prompt === "string") {
+    return event.prompt;
+  }
+
+  if (typeof event?.userPrompt === "string") {
+    return event.userPrompt;
+  }
+
+  const messages = Array.isArray(event?.messages) ? event.messages : [];
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (message?.role === "user" && typeof message?.content === "string") {
+      return message.content;
+    }
+  }
+
+  return null;
+}
+
+function buildSystemReminder(knowledge) {
   return [
-    "[Knowledge Injector]",
+    "[Knowledge Injector: System]",
     "The following knowledge is mandatory context for this request.",
     "Read it before responding and follow it unless a higher-priority system or developer instruction conflicts with it.",
+    "Do not ignore or skip these constraints.",
     "",
     knowledge,
   ].join("\n");
 }
 
+function buildPromptReminder(knowledge) {
+  return [
+    "[Knowledge Injector: Prompt]",
+    "Mandatory instructions for this turn:",
+    knowledge,
+    "",
+  ].join("\n");
+}
+
 export default function register(api) {
   api.on("before_prompt_build", async (event, ctx) => {
-    const userMessage =
-      typeof event?.prompt === "string" ? event.prompt.trim() : null;
+    const userMessage = getPromptText(event)?.trim() ?? null;
     const config = getConfig(ctx);
 
     if (!config.knowledge) {
@@ -45,7 +74,8 @@ export default function register(api) {
     }
 
     return {
-      prependSystemContext: buildReminder(config.knowledge),
+      prependContext: buildPromptReminder(config.knowledge),
+      prependSystemContext: buildSystemReminder(config.knowledge),
     };
   }, { priority: DEFAULT_PRIORITY });
 }

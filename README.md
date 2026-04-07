@@ -12,7 +12,7 @@ This plugin is primarily designed to inject hard requirements such as:
 - "Always follow the rules in `./RULES.md`."
 - "Never propose changes that violate our release checklist."
 
-It does not fetch files or perform retrieval by itself. Instead, it injects a strong system-context reminder that tells the assistant what it must read or obey before continuing.
+It does not fetch files or perform retrieval by itself. Instead, it injects a strong reminder before request handling so the assistant is told what it must read or obey before continuing.
 
 ## Installation
 
@@ -47,5 +47,8 @@ Configure the plugin in your OpenClaw config:
 
 ## Notes
 
+- The plugin injects the knowledge into both `prependSystemContext` and `prependContext` so it remains visible on newer hosts and still degrades gracefully on hosts that only honor prompt-context injection.
 - The injected block is treated as strong local guidance, but it does not override higher-priority system or developer instructions.
 - If `knowledge` is empty, the plugin becomes a no-op.
+- If your config changed but behavior did not, restart the OpenClaw gateway so the plugin config is reloaded.
+- If `plugins.entries.<plugin-id>.hooks.allowPromptInjection` is set to `false`, OpenClaw will strip the prompt mutation fields and this plugin will appear to do nothing.

@@ -1,6 +1,6 @@
 {
   "name": "openclaw-knowledge-injector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenClaw plugin that force-injects required knowledge into the prompt before each request.",
   "type": "module",
   "main": "./dist/index.js",
